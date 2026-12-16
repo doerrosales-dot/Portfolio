@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { fileGetDocument, usesFileStore } from "@/lib/file-store";
 
 type DocRow = {
   title: string;
@@ -15,6 +16,19 @@ export async function GET(
   const id = Number(raw);
   if (!Number.isFinite(id)) {
     return new Response("Not found", { status: 404 });
+  }
+
+  if (usesFileStore()) {
+    const doc = await fileGetDocument(id);
+    if (!doc) return new Response("Not found", { status: 404 });
+    const bytes = Buffer.from(doc.data, "base64");
+    return new Response(bytes, {
+      headers: {
+        "content-type": doc.mime_type,
+        "content-disposition": `inline; filename="${doc.filename.replace(/"/g, "")}"`,
+        "cache-control": "private, max-age=3600",
+      },
+    });
   }
 
   const rows = await sql<DocRow>(

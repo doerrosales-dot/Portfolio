@@ -1,6 +1,11 @@
 import { requireEditor } from "@/lib/auth";
 import { assertSameOriginMutation } from "@/lib/csrf";
 import { sql } from "@/lib/db";
+import {
+  fileAddDocument,
+  fileDeleteDocument,
+  usesFileStore,
+} from "@/lib/file-store";
 import { getPortfolio } from "@/lib/portfolio";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -26,17 +31,27 @@ export async function POST(request: Request) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  await sql(
-    `insert into documents (title, filename, mime_type, size_bytes, data)
-     values ($1, $2, $3, $4, $5)`,
-    [
+  if (usesFileStore()) {
+    await fileAddDocument({
       title,
-      file.name || "document",
-      file.type || "application/octet-stream",
-      buffer.byteLength,
-      buffer,
-    ],
-  );
+      filename: file.name || "document",
+      mime_type: file.type || "application/octet-stream",
+      size_bytes: buffer.byteLength,
+      data: buffer,
+    });
+  } else {
+    await sql(
+      `insert into documents (title, filename, mime_type, size_bytes, data)
+       values ($1, $2, $3, $4, $5)`,
+      [
+        title,
+        file.name || "document",
+        file.type || "application/octet-stream",
+        buffer.byteLength,
+        buffer,
+      ],
+    );
+  }
 
   return Response.json(await getPortfolio(true), {
     headers: { "cache-control": "private, no-store" },
@@ -54,7 +69,12 @@ export async function DELETE(request: Request) {
     return Response.json({ error: "Invalid id" }, { status: 400 });
   }
 
-  await sql("delete from documents where id = $1", [id]);
+  if (usesFileStore()) {
+    await fileDeleteDocument(id);
+  } else {
+    await sql("delete from documents where id = $1", [id]);
+  }
+
   return Response.json(await getPortfolio(true), {
     headers: { "cache-control": "private, no-store" },
   });

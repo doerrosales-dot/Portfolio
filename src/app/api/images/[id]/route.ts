@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { fileGetImage, usesFileStore } from "@/lib/file-store";
 
 type ImageRow = {
   filename: string;
@@ -14,6 +15,19 @@ export async function GET(
   const id = Number(raw);
   if (!Number.isFinite(id)) {
     return new Response("Not found", { status: 404 });
+  }
+
+  if (usesFileStore()) {
+    const image = await fileGetImage(id);
+    if (!image) return new Response("Not found", { status: 404 });
+    const bytes = Buffer.from(image.data, "base64");
+    return new Response(bytes, {
+      headers: {
+        "content-type": image.mime_type,
+        "content-disposition": `inline; filename="${image.filename.replace(/"/g, "")}"`,
+        "cache-control": "private, max-age=3600",
+      },
+    });
   }
 
   const rows = await sql<ImageRow>(
