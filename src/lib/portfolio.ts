@@ -46,7 +46,7 @@ async function ensureSeeded() {
       "Bacolod City, Philippines",
       "0921-877-5158",
       "doer.rosales@gmail.com",
-      "4th-year BS Information Technology student at University of St. La Salle, Bacolod City. Currently a Quality Assurance Specialist at G.O. Green Ent. Inc., with prior roles in IT maintenance, team leadership, content writing, and customer assistance.",
+      "4th-year BS Information Technology student at University of St. La Salle, Bacolod City. Former Quality Assurance Specialist at G.O. Green Ent. Inc., with prior roles in IT maintenance, team leadership, content writing, and customer assistance.",
     ],
   );
 
@@ -105,7 +105,7 @@ async function ensureSeeded() {
     {
       title: "Quality Assurance Specialist – Website UI, Features, and Functionality",
       organization: "G.O. Green Ent. Inc.",
-      period: "2025 – Present",
+      period: "2025",
       category: "Quality Assurance",
       bullets: [
         "Perform quality assurance testing on website user interface and general functions.",
