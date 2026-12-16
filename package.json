@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "env -u DATABASE_URL next dev -H 127.0.0.1 -p 4317",
+    "dev": "next dev -H 127.0.0.1 -p 4317",
     "build": "next build && node scripts/migrate.mjs",
-    "start": "next start -H 127.0.0.1 -p 4317",
+    "start": "node scripts/start.mjs",
     "lint": "eslint"
   },
   "dependencies": {
