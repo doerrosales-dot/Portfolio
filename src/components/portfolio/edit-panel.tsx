@@ -66,6 +66,7 @@ export function EditPanel({ open, onOpenChange, data, onUpdated }: Props) {
     title: "",
     organization: "",
     period: "",
+    category: "Quality Assurance",
     bullets: "",
   });
   const [educationForm, setEducationForm] = useState({
@@ -399,6 +400,16 @@ export function EditPanel({ open, onOpenChange, data, onUpdated }: Props) {
                   })
                 }
               />
+              <Input
+                placeholder="Category (e.g. Quality Assurance)"
+                value={experienceForm.category}
+                onChange={(e) =>
+                  setExperienceForm({
+                    ...experienceForm,
+                    category: e.target.value,
+                  })
+                }
+              />
               <Textarea
                 placeholder="Bullets (one per line)"
                 rows={4}
@@ -421,6 +432,7 @@ export function EditPanel({ open, onOpenChange, data, onUpdated }: Props) {
                         title: experienceForm.title,
                         organization: experienceForm.organization,
                         period: experienceForm.period,
+                        category: experienceForm.category,
                         bullets: experienceForm.bullets
                           .split("\n")
                           .map((b) => b.trim())
@@ -431,6 +443,7 @@ export function EditPanel({ open, onOpenChange, data, onUpdated }: Props) {
                       title: "",
                       organization: "",
                       period: "",
+                      category: "Quality Assurance",
                       bullets: "",
                     });
                     return next;
@@ -492,7 +505,7 @@ export function EditPanel({ open, onOpenChange, data, onUpdated }: Props) {
                   <div>
                     <p className="font-medium">{item.title}</p>
                     <p className="text-muted-foreground">
-                      {item.organization} · {item.period}
+                      {item.category} · {item.organization} · {item.period}
                     </p>
                   </div>
                   <Button

@@ -46,38 +46,67 @@ async function ensureSeeded() {
       "Bacolod City, Philippines",
       "0921-877-5158",
       "doer.rosales@gmail.com",
-      "Results-oriented IT professional and 4th-year BS Information Technology student with progressive experience in quality assurance, IT support, team leadership, and technical documentation. Skilled in website and e-commerce testing, bug reporting, test automation, system flowcharting, and user manual creation. Open to opportunities as a QA Engineer, Non-Voice Customer Service Representative, or Content Writer.",
+      "4th-year BS Information Technology student at University of St. La Salle, Bacolod City. Currently a Quality Assurance Specialist at G.O. Green Ent. Inc., with prior roles in IT maintenance, team leadership, content writing, and customer assistance.",
     ],
   );
 
-  const skills = [
-    "Quality Assurance & Website Testing (UI/UX and functionality)",
-    "Test Automation (Vitest, Selenium, Playwright)",
-    "Minor Programming and Network Application",
-    "IT Maintenance & Technical Support",
-    "Computer Troubleshooting (hardware & software)",
-    "Content Writing (Technical)",
-    "Customer Assistance / Support (Email & Chat)",
-    "Strong written English communication",
-    "Adaptable and dependable",
+  const skills: Array<{ label: string; category: string }> = [
+    {
+      label: "Quality Assurance & Website Testing (UI/UX and functionality)",
+      category: "Quality Assurance",
+    },
+    {
+      label: "Test Automation (Vitest, Selenium, Playwright)",
+      category: "Quality Assurance",
+    },
+    {
+      label: "Minor Programming and Network Application",
+      category: "Technical Skills",
+    },
+    {
+      label: "IT Maintenance & Technical Support",
+      category: "IT Support & Maintenance",
+    },
+    {
+      label: "Computer Troubleshooting (hardware & software)",
+      category: "IT Support & Maintenance",
+    },
+    {
+      label: "Content Writing (Technical)",
+      category: "Documentation & Writing",
+    },
+    {
+      label: "Strong written English communication",
+      category: "Documentation & Writing",
+    },
+    {
+      label: "Customer Assistance / Support (Email & Chat)",
+      category: "Customer Support",
+    },
+    {
+      label: "Adaptable and dependable",
+      category: "Professional",
+    },
   ];
-  for (const [index, label] of skills.entries()) {
-    await sql("insert into skills (label, sort_order) values ($1, $2)", [
-      label,
-      index,
-    ]);
+  for (const [index, skill] of skills.entries()) {
+    await sql(
+      "insert into skills (label, category, sort_order) values ($1, $2, $3)",
+      [skill.label, skill.category, index],
+    );
   }
 
   const experiences: Array<{
     title: string;
     organization: string;
     period: string;
+    category: string;
     bullets: string[];
   }> = [
     {
       title: "Quality Assurance Specialist – Website UI, Features, and Functionality",
       organization: "G.O. Green Ent. Inc.",
       period: "2025 – Present",
+      category: "Quality Assurance",
       bullets: [
         "Perform quality assurance testing on website user interface and general functions.",
         "Identify and report bugs/issues to ensure a smooth user experience.",
@@ -94,6 +123,7 @@ async function ensureSeeded() {
       title: "I.T. Maintenance Specialist",
       organization: "G.O. Green Ent. Inc.",
       period: "2023 – 2025",
+      category: "IT Support & Maintenance",
       bullets: [
         "Handled IT maintenance tasks and technical support within the company.",
         "Supported day-to-day technology needs of the organization.",
@@ -102,9 +132,19 @@ async function ensureSeeded() {
       ],
     },
     {
+      title: "Freelance Computer Technician",
+      organization: "Home-based / By referral",
+      period: "Ongoing",
+      category: "IT Support & Maintenance",
+      bullets: [
+        "Provided computer troubleshooting and technical support services to individual clients.",
+      ],
+    },
+    {
       title: "Team Leader – Product Development Department",
       organization: "G.O. Green Ent. Inc.",
       period: "2018 – 2023",
+      category: "Leadership",
       bullets: [
         "Led team members in the Product Development Department.",
         "Coordinated tasks and ensured timely delivery of content and product-related outputs.",
@@ -115,6 +155,7 @@ async function ensureSeeded() {
       title: "Content Writer – Product Development Department",
       organization: "G.O. Green Ent. Inc.",
       period: "2017 – 2018",
+      category: "Content Writing",
       bullets: [
         "Created product-related content for the company.",
         "Contributed to product development initiatives through clear and accurate written materials.",
@@ -124,29 +165,23 @@ async function ensureSeeded() {
       title: "Customer Assistance Personnel (OJT)",
       organization: "Smart Communications, Bacolod City",
       period: "2016 – 2017",
+      category: "Customer Support",
       bullets: [
         "Assisted customers with inquiries and service-related concerns.",
         "Gained practical experience in customer support operations.",
-      ],
-    },
-    {
-      title: "Freelance Computer Technician",
-      organization: "Home-based / By referral",
-      period: "Ongoing",
-      bullets: [
-        "Provided computer troubleshooting and technical support services to individual clients.",
       ],
     },
   ];
 
   for (const [index, item] of experiences.entries()) {
     await sql(
-      `insert into experiences (title, organization, period, bullets, sort_order)
-       values ($1, $2, $3, $4::jsonb, $5)`,
+      `insert into experiences (title, organization, period, category, bullets, sort_order)
+       values ($1, $2, $3, $4, $5::jsonb, $6)`,
       [
         item.title,
         item.organization,
         item.period,
+        item.category,
         JSON.stringify(item.bullets),
         index,
       ],
@@ -231,10 +266,10 @@ export async function getPortfolio(canEdit: boolean): Promise<PortfolioPayload> 
 
   const [profile] = await sql<Profile>("select * from profile where id = 1");
   const skills = await sql<Skill>(
-    "select id, label, sort_order from skills order by sort_order, id",
+    "select id, label, category, sort_order from skills order by sort_order, id",
   );
   const experienceRows = await sql<ExperienceRow>(
-    "select id, title, organization, period, bullets, sort_order from experiences order by sort_order, id",
+    "select id, title, organization, period, category, bullets, sort_order from experiences order by sort_order, id",
   );
   const education = await sql<Education>(
     "select id, school, detail, sort_order from education order by sort_order, id",

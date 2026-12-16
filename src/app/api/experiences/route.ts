@@ -13,12 +13,14 @@ export async function POST(request: Request) {
     title?: string;
     organization?: string;
     period?: string;
+    category?: string;
     bullets?: string[];
   };
 
   const title = body.title?.trim();
   const organization = body.organization?.trim();
   const period = body.period?.trim();
+  const category = body.category?.trim() || "General";
   if (!title || !organization || !period) {
     return Response.json({ error: "Missing fields" }, { status: 400 });
   }
@@ -28,9 +30,16 @@ export async function POST(request: Request) {
     "select max(sort_order) as max from experiences",
   );
   await sql(
-    `insert into experiences (title, organization, period, bullets, sort_order)
-     values ($1, $2, $3, $4::jsonb, $5)`,
-    [title, organization, period, JSON.stringify(bullets), Number(max ?? 0) + 1],
+    `insert into experiences (title, organization, period, category, bullets, sort_order)
+     values ($1, $2, $3, $4, $5::jsonb, $6)`,
+    [
+      title,
+      organization,
+      period,
+      category,
+      JSON.stringify(bullets),
+      Number(max ?? 0) + 1,
+    ],
   );
 
   return Response.json(await getPortfolio(true), {
@@ -49,6 +58,7 @@ export async function PUT(request: Request) {
     title?: string;
     organization?: string;
     period?: string;
+    category?: string;
     bullets?: string[];
   };
   if (!body.id) {
@@ -60,13 +70,15 @@ export async function PUT(request: Request) {
       title = coalesce($2, title),
       organization = coalesce($3, organization),
       period = coalesce($4, period),
-      bullets = coalesce($5::jsonb, bullets)
+      category = coalesce($5, category),
+      bullets = coalesce($6::jsonb, bullets)
      where id = $1`,
     [
       body.id,
       body.title?.trim() ?? null,
       body.organization?.trim() ?? null,
       body.period?.trim() ?? null,
+      body.category?.trim() ?? null,
       body.bullets ? JSON.stringify(body.bullets) : null,
     ],
   );

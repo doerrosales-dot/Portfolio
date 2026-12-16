@@ -9,8 +9,9 @@ export async function POST(request: Request) {
   const editor = await requireEditor(request);
   if (editor instanceof Response) return editor;
 
-  const body = (await request.json()) as { label?: string };
+  const body = (await request.json()) as { label?: string; category?: string };
   const label = body.label?.trim();
+  const category = body.category?.trim() || "General";
   if (!label) {
     return Response.json({ error: "Label required" }, { status: 400 });
   }
@@ -18,10 +19,10 @@ export async function POST(request: Request) {
   const [{ max = 0 } = {}] = await sql<{ max: number | null }>(
     "select max(sort_order) as max from skills",
   );
-  await sql("insert into skills (label, sort_order) values ($1, $2)", [
-    label,
-    Number(max ?? 0) + 1,
-  ]);
+  await sql(
+    "insert into skills (label, category, sort_order) values ($1, $2, $3)",
+    [label, category, Number(max ?? 0) + 1],
+  );
 
   return Response.json(await getPortfolio(true), {
     headers: { "cache-control": "private, no-store" },

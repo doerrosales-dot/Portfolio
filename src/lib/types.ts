@@ -12,6 +12,7 @@ export type Profile = {
 export type Skill = {
   id: number;
   label: string;
+  category: string;
   sort_order: number;
 };
 
@@ -20,6 +21,7 @@ export type Experience = {
   title: string;
   organization: string;
   period: string;
+  category: string;
   bullets: string[];
   sort_order: number;
 };

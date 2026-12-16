@@ -14,6 +14,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EditPanel } from "@/components/portfolio/edit-panel";
+import {
+  EXPERIENCE_CATEGORY_ORDER,
+  SKILL_CATEGORY_ORDER,
+  groupByCategory,
+} from "@/lib/categories";
 import type { PortfolioPayload } from "@/lib/types";
 
 function LoadingState() {
@@ -194,7 +199,7 @@ export function PortfolioPage() {
             <div>
               <p className="text-sm uppercase tracking-[0.18em] text-moss">About</p>
               <h2 className="mt-3 font-heading text-4xl text-ink sm:text-5xl">
-                Quality-focused IT professional
+                IT student and working specialist
               </h2>
               <p className="mt-6 max-w-2xl text-base leading-7 text-foreground/85 sm:text-lg">
                 {profile.summary}
@@ -218,27 +223,28 @@ export function PortfolioPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-8 text-sm leading-6 text-white/65">
-                Strong in website testing, technical documentation, IT support,
-                and clear written English communication.
-              </p>
             </div>
           </div>
-          <div className="mt-10">
-            <p className="mb-4 text-sm font-medium uppercase tracking-[0.14em] text-moss">
-              Skills
+          <div className="mt-12 space-y-8">
+            <p className="text-sm font-medium uppercase tracking-[0.14em] text-moss">
+              Skills by category
             </p>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((skill) => (
-                <Badge
-                  key={skill.id}
-                  variant="secondary"
-                  className="rounded-md bg-white/80 px-3 py-1.5 text-sm font-normal text-ink"
-                >
-                  {skill.label}
-                </Badge>
-              ))}
-            </div>
+            {groupByCategory(skills, SKILL_CATEGORY_ORDER).map((group) => (
+              <div key={group.category}>
+                <h3 className="font-heading text-xl text-ink">{group.category}</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {group.items.map((skill) => (
+                    <Badge
+                      key={skill.id}
+                      variant="secondary"
+                      className="rounded-md bg-white/80 px-3 py-1.5 text-sm font-normal text-ink"
+                    >
+                      {skill.label}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -310,38 +316,62 @@ export function PortfolioPage() {
                 Experience
               </p>
               <h2 className="mt-3 font-heading text-4xl text-ink sm:text-5xl">
-                Career timeline
+                Experience by category
               </h2>
             </div>
 
-            <ol className="mt-12 space-y-8">
-              {experiences.map((item) => (
-                <li
-                  key={item.id}
-                  className="grid gap-4 border-l-2 border-moss/30 pl-6 md:grid-cols-[220px_1fr]"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-moss">{item.period}</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {item.organization}
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="font-heading text-2xl text-ink">{item.title}</h3>
-                    <ul className="mt-4 space-y-2">
-                      {item.bullets.map((bullet) => (
+            <div className="mt-12 space-y-14">
+              {groupByCategory(experiences, EXPERIENCE_CATEGORY_ORDER).map(
+                (group) => (
+                  <section key={group.category} aria-labelledby={`exp-${group.category}`}>
+                    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-border/70 pb-3">
+                      <h3
+                        id={`exp-${group.category}`}
+                        className="font-heading text-2xl text-ink sm:text-3xl"
+                      >
+                        {group.category}
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        {group.items.length}{" "}
+                        {group.items.length === 1 ? "role" : "roles"}
+                      </p>
+                    </div>
+                    <ol className="space-y-8">
+                      {group.items.map((item) => (
                         <li
-                          key={bullet}
-                          className="text-sm leading-6 text-foreground/80 sm:text-base"
+                          key={item.id}
+                          className="grid gap-4 border-l-2 border-moss/30 pl-6 md:grid-cols-[220px_1fr]"
                         >
-                          {bullet}
+                          <div>
+                            <p className="text-sm font-medium text-moss">
+                              {item.period}
+                            </p>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                              {item.organization}
+                            </p>
+                          </div>
+                          <div>
+                            <h4 className="font-heading text-xl text-ink sm:text-2xl">
+                              {item.title}
+                            </h4>
+                            <ul className="mt-4 space-y-2">
+                              {item.bullets.map((bullet) => (
+                                <li
+                                  key={bullet}
+                                  className="text-sm leading-6 text-foreground/80 sm:text-base"
+                                >
+                                  {bullet}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         </li>
                       ))}
-                    </ul>
-                  </div>
-                </li>
-              ))}
-            </ol>
+                    </ol>
+                  </section>
+                ),
+              )}
+            </div>
 
             <div className="mt-16">
               <h3 className="font-heading text-2xl text-ink">Education</h3>
