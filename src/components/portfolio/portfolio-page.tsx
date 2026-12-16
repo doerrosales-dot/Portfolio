@@ -7,13 +7,11 @@ import {
   FileText,
   Mail,
   MapPin,
-  Pencil,
   Phone,
   Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EditPanel } from "@/components/portfolio/edit-panel";
 import {
   EXPERIENCE_CATEGORY_ORDER,
   SKILL_CATEGORY_ORDER,
@@ -53,7 +51,6 @@ export function PortfolioPage() {
   const [data, setData] = useState<PortfolioPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [editOpen, setEditOpen] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -80,7 +77,7 @@ export function PortfolioPage() {
   if (error && !data) return <ErrorState message={error} onRetry={load} />;
   if (!data) return null;
 
-  const { profile, skills, experiences, education, projects, documents, images, canEdit } =
+  const { profile, skills, experiences, education, projects, documents, images } =
     data;
   const heroSrc = profile.hero_image_id
     ? `/api/images/${profile.hero_image_id}`
@@ -110,23 +107,11 @@ export function PortfolioPage() {
               Contact
             </a>
           </nav>
-          {canEdit ? (
-            <Button
-              size="sm"
-              variant="secondary"
-              className="bg-white/90 text-ink hover:bg-white"
-              onClick={() => setEditOpen(true)}
-            >
-              <Pencil />
-              Edit
+          <a href={`mailto:${profile.email}`}>
+            <Button size="sm" variant="secondary" className="bg-white/90 text-ink">
+              Contact
             </Button>
-          ) : (
-            <a href={`mailto:${profile.email}`}>
-              <Button size="sm" variant="secondary" className="bg-white/90 text-ink">
-                Contact
-              </Button>
-            </a>
-          )}
+          </a>
         </div>
       </header>
 
@@ -301,7 +286,7 @@ export function PortfolioPage() {
           </div>
           {projects.length === 0 ? (
             <p className="mt-8 text-sm text-muted-foreground">
-              No projects yet. Use Edit to add your first project.
+              No projects yet.
             </p>
           ) : null}
         </section>
@@ -402,11 +387,6 @@ export function PortfolioPage() {
                 Files and visuals
               </h2>
             </div>
-            {canEdit ? (
-              <Button variant="outline" onClick={() => setEditOpen(true)}>
-                Manage uploads
-              </Button>
-            ) : null}
           </div>
 
           <div className="mt-10 grid gap-4 md:grid-cols-2">
@@ -460,8 +440,7 @@ export function PortfolioPage() {
             </div>
           ) : (
             <p className="mt-8 text-sm text-muted-foreground">
-              Add images from Edit to showcase screenshots, certificates, or
-              workshop photos.
+              Gallery images will appear here when added.
             </p>
           )}
         </section>
@@ -511,15 +490,6 @@ export function PortfolioPage() {
       <footer className="border-t border-border/60 bg-background/80 py-6 text-center text-sm text-muted-foreground">
         © {new Date().getFullYear()} {profile.full_name}. Portfolio site.
       </footer>
-
-      {canEdit ? (
-        <EditPanel
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          data={data}
-          onUpdated={setData}
-        />
-      ) : null}
     </div>
   );
 }
