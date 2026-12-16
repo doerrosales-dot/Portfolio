@@ -202,30 +202,43 @@ export function PortfolioPage() {
             </div>
             <div className="rounded-3xl bg-ink p-8 text-white shadow-[0_30px_80px_-40px_rgba(11,31,26,0.7)]">
               <p className="text-sm uppercase tracking-[0.18em] text-glow/80">
-                Core strengths
+                Open to roles
               </p>
-              <ul className="mt-6 space-y-3">
-                {skills.slice(0, 6).map((skill) => (
+              <ul className="mt-6 space-y-4">
+                {[
+                  "QA Engineer",
+                  "Non-Voice Customer Service Representative",
+                  "Content Writer",
+                ].map((role) => (
                   <li
-                    key={skill.id}
-                    className="border-b border-white/10 pb-3 text-sm leading-6 text-white/90 last:border-0"
+                    key={role}
+                    className="border-b border-white/10 pb-4 text-base leading-6 text-white/90 last:border-0 last:pb-0"
                   >
-                    {skill.label}
+                    {role}
                   </li>
                 ))}
               </ul>
+              <p className="mt-8 text-sm leading-6 text-white/65">
+                Strong in website testing, technical documentation, IT support,
+                and clear written English communication.
+              </p>
             </div>
           </div>
-          <div className="mt-10 flex flex-wrap gap-2">
-            {skills.map((skill) => (
-              <Badge
-                key={skill.id}
-                variant="secondary"
-                className="rounded-md bg-white/80 px-3 py-1.5 text-sm font-normal text-ink"
-              >
-                {skill.label}
-              </Badge>
-            ))}
+          <div className="mt-10">
+            <p className="mb-4 text-sm font-medium uppercase tracking-[0.14em] text-moss">
+              Skills
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {skills.map((skill) => (
+                <Badge
+                  key={skill.id}
+                  variant="secondary"
+                  className="rounded-md bg-white/80 px-3 py-1.5 text-sm font-normal text-ink"
+                >
+                  {skill.label}
+                </Badge>
+              ))}
+            </div>
           </div>
         </section>
 

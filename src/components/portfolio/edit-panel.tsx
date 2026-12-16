@@ -111,13 +111,25 @@ export function EditPanel({ open, onOpenChange, data, onUpdated }: Props) {
         ) : null}
 
         <Tabs defaultValue="profile" className="mt-6">
-          <TabsList className="grid h-auto w-full grid-cols-3 gap-1 sm:grid-cols-6">
-            <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="skills">Skills</TabsTrigger>
-            <TabsTrigger value="projects">Projects</TabsTrigger>
-            <TabsTrigger value="experience">Experience</TabsTrigger>
-            <TabsTrigger value="documents">Docs</TabsTrigger>
-            <TabsTrigger value="images">Images</TabsTrigger>
+          <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+            <TabsTrigger value="profile" className="flex-none">
+              Profile
+            </TabsTrigger>
+            <TabsTrigger value="skills" className="flex-none">
+              Skills
+            </TabsTrigger>
+            <TabsTrigger value="projects" className="flex-none">
+              Projects
+            </TabsTrigger>
+            <TabsTrigger value="experience" className="flex-none">
+              Experience
+            </TabsTrigger>
+            <TabsTrigger value="documents" className="flex-none">
+              Docs
+            </TabsTrigger>
+            <TabsTrigger value="images" className="flex-none">
+              Images
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="mt-4 space-y-4">
